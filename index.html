@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Domki">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231a4d2e' rx='20'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white' font-family='Arial'%3E🏡%3C/text%3E%3C/svg%3E">
+    <title>Domki</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background: #e8efe8;
+            padding: 16px;
+            padding-bottom: 40px;
+            min-height: 100vh;
+            background: #e8efe8;
+        }
+        .container { max-width: 480px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #1a4d2e, #2d6a4f);
+            color: white;
+            padding: 24px 20px 20px;
+            border-radius: 24px 24px 0 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header h1 { font-size: 26px; }
+        .header p { opacity: 0.85; font-size: 14px; margin-top: 4px; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .card h2 { font-size: 18px; color: #1a4d2e; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .label { font-size: 14px; font-weight: 600; color: #3d5a4a; display: block; margin-bottom: 4px; }
+        .value { font-size: 16px; font-weight: 600; color: #1a4d2e; }
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #dde8e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        select:focus, input:focus { border-color: #1a4d2e; outline: none; }
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: #1a4d2e;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .btn:active { background: #2d6a4f; transform: scale(0.97); }
+        .btn-secondary { background: #2d6a4f; padding: 12px; font-size: 15px; }
+        .price-box {
+            background: #f5f8f5;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 8px 0 12px 0;
+        }
+        .price-box .row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
+        .price-box .row strong { color: #1a4d2e; }
+        .summary {
+            background: #eaf3ea;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+        .summary .big { font-size: 22px; font-weight: 700; color: #1a4d2e; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .hidden { display: none !important; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .note { font-size: 12px; color: #6a7a7a; margin-top: 6px; }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf2ed;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e2b2e;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+            font-size: 15px;
+        }
+        .toast.show { opacity: 1; }
+        .res-item {
+            background: #f5f8f5;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .res-item .del { color: #b13e3e; font-weight: 700; font-size: 20px; cursor: pointer; padding: 0 8px; }
+        .calendar-link {
+            color: #1a4d2e;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 2px solid #1a4d2e;
+            padding-bottom: 2px;
+            font-size: 15px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+        .btn-small {
+            background: #6c7a7a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .badge-free { background: #1a4d2e; color: white; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+        .badge-occupied { background: #b13e3e; color: white; padding: 2px 10px; border-radius: 20px; font-size: 12px; }
+        .tab-bar {
+            display: flex;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .tab-bar button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: white;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6a7a7a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-bar button.active {
+            background: #1a4d2e;
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🏡 Domki</h1>
+        <p>8 domkow · 1-4 osoby · rezerwacja</p>
+    </div>
+
+    <!-- Zakładki -->
+    <div class="tab-bar">
+        <button class="active" data-tab="tab1">📋 Rezerwacja</button>
+        <button data-tab="tab2">📅 Dostepnosc</button>
+        <button data-tab="tab3">📋 Lista</button>
+    </div>
+
+    <!-- TAB 1: Rezerwacja -->
+    <div id="tab1" class="tab-content active">
+        <div class="card">
+            <h2>✏️ Zarezerwuj</h2>
+            <form id="bookingForm">
+                <div class="grid-2">
+                    <div><label class="label">Od</label><input type="date" id="startDate" required></div>
+                    <div><label class="label">Do</label><input type="date" id="endDate" required></div>
+                </div>
+                <div class="mt-8">
+                    <label class="label">Liczba osob</label>
+                    <select id="peopleCount">
+                        <option value="1">1 osoba</option>
+                        <option value="2" selected>2 osoby</option>
+                        <option value="3">3 osoby</option>
+                        <option value="4">4 osoby</option>
+                    </select>
+                </div>
+
+                <div class="price-box">
+                    <div class="row"><strong>Cennik</strong></div>
+                    <div class="row"><span>Pn-Czw (1-2 os)</span><span><strong>260 zl</strong> / noc</span></div>
+                    <div class="row"><span>Pn-Czw (3 os)</span><span><strong>360 zl</strong> / noc</span></div>
+                    <div class="row"><span>Pn-Czw (4 os)</span><span><strong>430 zl</strong> / noc</span></div>
+                    <div class="row"><span>Pt-Nd / Swieta (1-2 os)</span><span><strong>280 zl</strong> / noc</span></div>
+                    <div class="row"><span>Pt-Nd / Swieta (3 os)</span><span><strong>410 zl</strong> / noc</span></div>
+                    <div class="row"><span>Pt-Nd / Swieta (4 os)</span><span><strong>480 zl</strong> / noc</span></div>
+                </div>
+
+                <div><label class="label">Imie i nazwisko</label><input type="text" id="fullName" placeholder="Jan Kowalski" required></div>
+                <div class="mt-8"><label class="label">Numer telefonu</label><input type="tel" id="phone" placeholder="500 100 200" required></div>
+
+                <div id="priceSummary" class="summary hidden">
+                    <div class="flex-between"><span>💰 Razem:</span><span class="big" id="totalPrice">0 zl</span></div>
+                    <div class="flex-between note"><span>Nocy: <span id="nightsCount">0</span></span><span>Cena za noc: <span id="pricePerNight">0 zl</span></span></div>
+                </div>
+
+                <button type="submit" class="btn mt-12">📩 Zarezerwuj</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 2: Dostepnosc -->
+    <div id="tab2" class="tab-content">
+        <div class="card">
+            <h2>📅 Sprawdz dostepnosc</h2>
+            <div>
+                <label class="label">Wybierz date</label>
+                <input type="date" id="datePicker">
+            </div>
+            <div id="availabilityDisplay" class="mt-8">
+                <div class="info-row"><span>🏠 Wolne domki:</span><span class="value" id="freeCount">-</span></div>
+                <div class="info-row"><span>👥 Maks. miejsc:</span><span class="value" id="maxPeople">-</span></div>
+                <div class="info-row"><span>📋 Zajete:</span><span class="value" id="occupiedList">-</span></div>
+            </div>
+            <a href="#" id="calendarLink" class="calendar-link">📅 Dodaj do Google Calendar</a>
+        </div>
+    </div>
+
+    <!-- TAB 3: Lista rezerwacji -->
+    <div id="tab3" class="tab-content">
+        <div class="card">
+            <h2>📋 Twoje rezerwacje</h2>
+            <div id="reservationList"><p style="color:#6a7a7a; font-size:14px;">Brak rezerwacji.</p></div>
+            <button id="clearAllBtn" class="btn-small">🗑️ Wyczyść wszystko</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script>
+    (function() {
+        // ========== KONFIGURACJA ==========
+        var TOTAL_COTTAGES = 8;
+        var HOLIDAYS = ['2026-05-01', '2026-05-03', '2026-05-14', '2026-06-04', '2026-08-15'];
+
+        // ========== PRZYKLADOWE REZERWACJE ==========
+        var reservations = [
+            { start: '2026-07-10', end: '2026-07-12', cottages: [1, 2], name: 'Jan Kowalski', phone: '500 100 200', people: 2 },
+            { start: '2026-07-15', end: '2026-07-18', cottages: [3, 4, 5], name: 'Anna Nowak', phone: '600 200 300', people: 3 },
+            { start: '2026-07-20', end: '2026-07-22', cottages: [6], name: 'Piotr Zielinski', phone: '700 300 400', people: 4 }
+        ];
+
+        // ========== FUNKCJE ==========
+        function isHoliday(dateStr) {
+            return HOLIDAYS.indexOf(dateStr) !== -1;
+        }
+
+        function getDayType(dateStr) {
+            var d = new Date(dateStr + 'T00:00:00');
+            var day = d.getDay();
+            if (isHoliday(dateStr)) return 'holiday';
+            if (day === 5 || day === 6 || day === 0) return 'weekend';
+            return 'weekday';
+        }
+
+        function getPrice(dateStr, people) {
+            var type = getDayType(dateStr);
+            var isWeekend = (type === 'weekend' || type === 'holiday');
+            if (people <= 2) return isWeekend ? 280 : 260;
+            if (people === 3) return isWeekend ? 410 : 360;
+            if (people === 4) return isWeekend ? 480 : 430;
+            return 0;
+        }
+
+        // ========== DOSTEPNOSC ==========
+        function getAvailabilityForDate(dateStr) {
+            var occupied = [];
+            for (var i = 0; i < reservations.length; i++) {
+                var res = reservations[i];
+                if (dateStr >= res.start && dateStr <= res.end) {
+                    occupied = occupied.concat(res.cottages);
+                }
+            }
+            var unique = [];
+            for (var j = 0; j < occupied.length; j++) {
+                if (unique.indexOf(occupied[j]) === -1) unique.push(occupied[j]);
+            }
+            var free = [];
+            for (var k = 1; k <= TOTAL_COTTAGES; k++) {
+                if (unique.indexOf(k) === -1) free.push(k);
+            }
+            return { free: free, occupied: unique };
+        }
+
+        function getAvailabilityForRange(startStr, endStr) {
+            var occupiedSet = {};
+            var current = new Date(startStr + 'T00:00:00');
+            var end = new Date(endStr + 'T00:00:00');
+            while (current <= end) {
+                var dateStr = current.toISOString().split('T')[0];
+                var avail = getAvailabilityForDate(dateStr);
+                for (var i = 0; i < avail.occupied.length; i++) {
+                    occupiedSet[avail.occupied[i]] = true;
+                }
+                current.setDate(current.getDate() + 1);
+            }
+            var free = [];
+            for (var j = 1; j <= TOTAL_COTTAGES; j++) {
+                if (!occupiedSet[j]) free.push(j);
+            }
+            var occList = Object.keys(occupiedSet).map(Number);
+            return { free: free, occupied: occList };
+        }
+
+        // ========== WIDOK ==========
+        function updateAvailability(dateStr) {
+            var freeEl = document.getElementById('freeCount');
+            var maxEl = document.getElementById('maxPeople');
+            var occEl = document.getElementById('occupiedList');
+            if (!dateStr) {
+                freeEl.textContent = '-';
+                maxEl.textContent = '-';
+                occEl.textContent = '-';
+                return;
+            }
+            var avail = getAvailabilityForDate(dateStr);
+            freeEl.textContent = avail.free.length + ' / ' + TOTAL_COTTAGES;
+            maxEl.textContent = (avail.free.length * 4) + ' osob';
+            if (avail.occupied.length === 0) {
+                occEl.textContent = 'Brak';
+            } else {
+                occEl.textContent = 'Domek ' + avail.occupied.join(', ');
+            }
+        }
+
+        function renderReservations() {
+            var container = document.getElementById('reservationList');
+            if (reservations.length === 0) {
+                container.innerHTML = '<p style="color:#6a7a7a; font-size:14px;">Brak rezerwacji.</p>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < reservations.length; i++) {
+                var r = reservations[i];
+                html += '<div class="res-item">' +
+                    '<span><strong>Domek ' + r.cottages.join(', ') + '</strong> · ' + r.name + ' · ' + r.people + ' os.<br>' +
+                    '<span style="font-size:11px; color:#6a7a7a;">' + r.start + ' → ' + r.end + '</span></span>' +
+                    '<span class="del" data-idx="' + i + '">✕</span>' +
+                    '</div>';
+            }
+            container.innerHTML = html;
+            document.querySelectorAll('.del').forEach(function(el) {
+                el.addEventListener('click', function() {
+                    var idx = parseInt(this.getAttribute('data-idx'));
+                    if (confirm('Usunac rezerwacje?')) {
+                        reservations.splice(idx, 1);
+                        renderReservations();
+                        updateAvailability(document.getElementById('datePicker').value);
+                        showToast('Usunieto');
+                    }
+                });
+            });
+        }
+
+        // ========== CENA ==========
+        function calculatePrice() {
+            var start = document.getElementById('startDate').value;
+            var end = document.getElementById('endDate').value;
+            var people = parseInt(document.getElementById('peopleCount').value);
+            var summary = document.getElementById('priceSummary');
+            if (!start || !end || end <= start) {
+                summary.classList.add('hidden');
+                return;
+            }
+            var startDate = new Date(start + 'T00:00:00');
+            var endDate = new Date(end + 'T00:00:00');
+            var nights = 0, total = 0;
+            var current = new Date(startDate);
+            while (current < endDate) {
+                total += getPrice(current.toISOString().split('T')[0], people);
+                nights++;
+                current.setDate(current.getDate() + 1);
+            }
+            if (nights === 0) { summary.classList.add('hidden'); return; }
+            document.getElementById('nightsCount').textContent = nights;
+            document.getElementById('pricePerNight').textContent = (total / nights).toFixed(0) + ' zl';
+            document.getElementById('totalPrice').textContent = total.toFixed(0) + ' zl';
+            summary.classList.remove('hidden');
+        }
+
+        // ========== TOAST ==========
+        function showToast(msg) {
+            var toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ========== REZERWACJA ==========
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var start = document.getElementById('startDate').value;
+            var end = document.getElementById('endDate').value;
+            var people = parseInt(document.getElementById('peopleCount').value);
+            var name = document.getElementById('fullName').value.trim();
+            var phone = document.getElementById('phone').value.trim();
+
+            if (!start || !end || end <= start) {
+                showToast('Wybierz poprawne daty');
+                return;
+            }
+            if (name.length < 3) {
+                showToast('Podaj imie i nazwisko');
+                return;
+            }
+            if (phone.length < 6) {
+                showToast('Podaj numer telefonu');
+                return;
+            }
+
+            var avail = getAvailabilityForRange(start, end);
+            if (avail.free.length === 0) {
+                showToast('Brak wolnych domkow');
+                return;
+            }
+
+            var assignedCottage = avail.free[0];
+            var newRes = {
+                start: start,
+                end: end,
+                cottages: [assignedCottage],
+                name: name,
+                phone: phone,
+                people: people
+            };
+            reservations.push(newRes);
+            renderReservations();
+            updateAvailability(document.getElementById('datePicker').value);
+
+            // Google Calendar
+            var title = encodeURIComponent('Rezerwacja domku ' + assignedCottage + ' - ' + name);
+            var desc = encodeURIComponent('Rezerwacja na ' + people + ' osob\nTelefon: ' + phone + '\nDomek nr ' + assignedCottage);
+            var startF = start.replace(/-/g, '') + 'T120000Z';
+            var endF = end.replace(/-/g, '') + 'T120000Z';
+            var url = 'https://www.google.com/calendar/render?action=TEMPLATE&text=' + title + '&dates=' + startF + '/' + endF + '&details=' + desc;
+            window.open(url, '_blank');
+
+            showToast('Zarezerwowano domek ' + assignedCottage);
+
+            document.getElementById('fullName').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('priceSummary').classList.add('hidden');
+
+            var nextDay = new Date(end);
+            nextDay.setDate(nextDay.getDate() + 1);
+            var nextDayStr = nextDay.toISOString().split('T')[0];
+            var nextNext = new Date(nextDay);
+            nextNext.setDate(nextNext.getDate() + 2);
+            document.getElementById('startDate').value = nextDayStr;
+            document.getElementById('endDate').value = nextNext.toISOString().split('T')[0];
+            calculatePrice();
+        });
+
+        // ========== KALENDARZ ==========
+        document.getElementById('calendarLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            var date = document.getElementById('datePicker').value;
+            if (!date) {
+                showToast('Wybierz date');
+                return;
+            }
+            var avail = getAvailabilityForDate(date);
+            var title = encodeURIComponent('Dostepnosc domkow - ' + date);
+            var desc = encodeURIComponent('Wolne: ' + avail.free.join(', ') + '\nZajete: ' + avail.occupied.join(', '));
+            var url = 'https://www.google.com/calendar/render?action=TEMPLATE&text=' + title + '&details=' + desc;
+            window.open(url, '_blank');
+        });
+
+        // ========== CZYSC ==========
+        document.getElementById('clearAllBtn').addEventListener('click', function() {
+            if (confirm('Usunac wszystkie rezerwacje?')) {
+                reservations = [];
+                renderReservations();
+                updateAvailability(document.getElementById('datePicker').value);
+                showToast('Usunieto wszystkie');
+            }
+        });
+
+        // ========== ZAKLADKI ==========
+        document.querySelectorAll('.tab-bar button').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-bar button').forEach(function(b) { b.classList.remove('active'); });
+                this.classList.add('active');
+                var tabId = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.remove('active'); });
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // ========== EVENTY ==========
+        document.getElementById('datePicker').addEventListener('change', function() {
+            updateAvailability(this.value);
+        });
+        document.getElementById('startDate').addEventListener('change', calculatePrice);
+        document.getElementById('endDate').addEventListener('change', calculatePrice);
+        document.getElementById('peopleCount').addEventListener('change', calculatePrice);
+
+        // ========== START ==========
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('datePicker').value = today;
+        updateAvailability(today);
+
+        var tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        var dayAfter = new Date(tomorrow);
+        dayAfter.setDate(dayAfter.getDate() + 2);
+        document.getElementById('startDate').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('endDate').value = dayAfter.toISOString().split('T')[0];
+        calculatePrice();
+
+        renderReservations();
+        console.log('Aplikacja dziala!');
+    })();
+</script>
+</body>
+</html>
